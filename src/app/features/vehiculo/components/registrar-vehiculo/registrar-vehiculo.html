@@ -1,0 +1,253 @@
+<div class="registro-container">
+  <div class="registro-header">
+    <h1>🚗 Registrar Vehículo</h1>
+    <p>Sistema de Mantenimiento Preventivo Automotor</p>
+  </div>
+
+  <mat-stepper linear #stepper>
+
+    <!-- PASO 1: Datos del vehículo -->
+    <mat-step [stepControl]="paso1Form" label="Datos del vehículo">
+      <form [formGroup]="paso1Form">
+        <div class="form-grid">
+
+          <mat-form-field appearance="outline">
+            <mat-label>Placa</mat-label>
+            <input matInput formControlName="placa" placeholder="ABC123"
+              (input)="paso1Form.get('placa')?.setValue($any($event.target).value.toUpperCase(), {emitEvent: false})">
+            <mat-error *ngIf="paso1Form.get('placa')?.hasError('required')">La placa es obligatoria</mat-error>
+            <mat-error *ngIf="paso1Form.get('placa')?.hasError('pattern')">Formato inválido. Ejemplo: ABC123</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Marca</mat-label>
+            <mat-select formControlName="marca" (selectionChange)="onMarcaChange($event.value)">
+              <mat-option *ngFor="let marca of marcas" [value]="marca">{{ marca }}</mat-option>
+            </mat-select>
+            <mat-error>La marca es obligatoria</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Modelo</mat-label>
+            <mat-select formControlName="modelo" [disabled]="modelos.length === 0">
+              <mat-option *ngIf="cargandoModelos" disabled>Cargando modelos...</mat-option>
+              <mat-option *ngIf="!cargandoModelos && modelos.length === 0" disabled>
+                Selecciona primero una marca
+              </mat-option>
+              <mat-option *ngFor="let modelo of modelos" [value]="modelo">{{ modelo }}</mat-option>
+            </mat-select>
+            <mat-error>El modelo es obligatorio</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Año</mat-label>
+            <input matInput type="number" formControlName="anio" [min]="1990" [max]="anioMax" placeholder="2020">
+            <mat-error *ngIf="paso1Form.get('anio')?.hasError('required')">El año es obligatorio</mat-error>
+            <mat-error *ngIf="paso1Form.get('anio')?.hasError('min') || paso1Form.get('anio')?.hasError('max')">
+              Año entre 1990 y {{ anioMax }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Color</mat-label>
+            <input matInput formControlName="color" placeholder="Azul">
+            <mat-error>El color es obligatorio</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Número de motor</mat-label>
+            <input matInput formControlName="numeroMotor" placeholder="MTR123456">
+            <mat-error>El número de motor es obligatorio</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Número de chasis</mat-label>
+            <input matInput formControlName="numeroChassis" placeholder="CHS123456">
+            <mat-error>El número de chasis es obligatorio</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Tipo de combustible</mat-label>
+            <mat-select formControlName="tipoCombustible">
+              <mat-option *ngFor="let tipo of tiposCombustible" [value]="tipo">{{ tipo }}</mat-option>
+            </mat-select>
+            <mat-error>El tipo de combustible es obligatorio</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Capacidad de pasajeros</mat-label>
+            <input matInput type="number" formControlName="capacidadPasajeros" placeholder="5">
+            <mat-error>Entre 1 y 100 pasajeros</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Tipo de servicio</mat-label>
+            <mat-select formControlName="tipoServicio">
+              <mat-option *ngFor="let tipo of tiposServicio" [value]="tipo">{{ tipo }}</mat-option>
+            </mat-select>
+            <mat-error>El tipo de servicio es obligatorio</mat-error>
+          </mat-form-field>
+
+          <div class="checkbox-field">
+            <mat-checkbox formControlName="guardarComoPreRegistro">
+              Guardar como pre-registro
+            </mat-checkbox>
+          </div>
+
+        </div>
+
+        <div class="step-actions">
+          <button mat-raised-button color="primary" matStepperNext [disabled]="paso1Form.invalid">
+            Siguiente <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- PASO 2: Documentos -->
+    <mat-step [stepControl]="paso2Form" label="Documentos">
+      <form [formGroup]="paso2Form">
+        <div class="form-grid">
+
+          <div class="archivo-campo">
+            <label>Tarjeta de propiedad</label>
+            <input type="file" accept=".pdf,.jpg,.png" (change)="onArchivoSeleccionado($event, 'tarjetaPropiedad')">
+            <span class="archivo-nombre" *ngIf="archivoTarjetaPropiedad">✅ {{ archivoTarjetaPropiedad.name }}</span>
+          </div>
+
+          <div class="archivo-campo">
+            <label>SOAT</label>
+            <input type="file" accept=".pdf,.jpg,.png" (change)="onArchivoSeleccionado($event, 'soat')">
+            <span class="archivo-nombre" *ngIf="archivoSoat">✅ {{ archivoSoat.name }}</span>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha vencimiento SOAT</mat-label>
+            <input matInput [matDatepicker]="pickerSoat" formControlName="fechaVencimientoSoat">
+            <mat-datepicker-toggle matIconSuffix [for]="pickerSoat"></mat-datepicker-toggle>
+            <mat-datepicker #pickerSoat></mat-datepicker>
+          </mat-form-field>
+
+          <div class="archivo-campo">
+            <label>Revisión tecnomecánica</label>
+            <input type="file" accept=".pdf,.jpg,.png" (change)="onArchivoSeleccionado($event, 'revision')">
+            <span class="archivo-nombre" *ngIf="archivoRevision">✅ {{ archivoRevision.name }}</span>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha vencimiento revisión</mat-label>
+            <input matInput [matDatepicker]="pickerRevision" formControlName="fechaVencimientoRevision">
+            <mat-datepicker-toggle matIconSuffix [for]="pickerRevision"></mat-datepicker-toggle>
+            <mat-datepicker #pickerRevision></mat-datepicker>
+          </mat-form-field>
+
+          <div class="archivo-campo">
+            <label>Seguro contractual</label>
+            <input type="file" accept=".pdf,.jpg,.png" (change)="onArchivoSeleccionado($event, 'seguroContractual')">
+            <span class="archivo-nombre" *ngIf="archivoSeguroContractual">✅ {{ archivoSeguroContractual.name }}</span>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha vencimiento seguro contractual</mat-label>
+            <input matInput [matDatepicker]="pickerContractual" formControlName="fechaVencimientoSeguroContractual">
+            <mat-datepicker-toggle matIconSuffix [for]="pickerContractual"></mat-datepicker-toggle>
+            <mat-datepicker #pickerContractual></mat-datepicker>
+          </mat-form-field>
+
+          <div class="archivo-campo">
+            <label>Seguro extracontractual</label>
+            <input type="file" accept=".pdf,.jpg,.png" (change)="onArchivoSeleccionado($event, 'seguroExtracontractual')">
+            <span class="archivo-nombre" *ngIf="archivoSeguroExtracontractual">✅ {{ archivoSeguroExtracontractual.name }}</span>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha vencimiento seguro extracontractual</mat-label>
+            <input matInput [matDatepicker]="pickerExtracontractual" formControlName="fechaVencimientoSeguroExtracontractual">
+            <mat-datepicker-toggle matIconSuffix [for]="pickerExtracontractual"></mat-datepicker-toggle>
+            <mat-datepicker #pickerExtracontractual></mat-datepicker>
+          </mat-form-field>
+
+          <div class="archivo-campo">
+            <label>Tarjeta de operación</label>
+            <input type="file" accept=".pdf,.jpg,.png" (change)="onArchivoSeleccionado($event, 'tarjetaOperacion')">
+            <span class="archivo-nombre" *ngIf="archivoTarjetaOperacion">✅ {{ archivoTarjetaOperacion.name }}</span>
+          </div>
+
+        </div>
+
+        <div class="step-actions">
+          <button mat-button matStepperPrevious>
+            <mat-icon>arrow_back</mat-icon> Anterior
+          </button>
+          <button mat-raised-button color="primary" matStepperNext>
+            Siguiente <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- PASO 3: Confirmación -->
+    <mat-step label="Confirmar y registrar">
+      <div class="confirmacion">
+        <h3>Resumen del registro</h3>
+
+        <div class="resumen-grid">
+          <div class="resumen-item">
+            <span class="resumen-label">Placa</span>
+            <span class="resumen-valor">{{ paso1Form.get('placa')?.value }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Marca</span>
+            <span class="resumen-valor">{{ paso1Form.get('marca')?.value }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Modelo</span>
+            <span class="resumen-valor">{{ paso1Form.get('modelo')?.value }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Año</span>
+            <span class="resumen-valor">{{ paso1Form.get('anio')?.value }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Color</span>
+            <span class="resumen-valor">{{ paso1Form.get('color')?.value }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Combustible</span>
+            <span class="resumen-valor">{{ paso1Form.get('tipoCombustible')?.value }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Tipo de servicio</span>
+            <span class="resumen-valor">{{ paso1Form.get('tipoServicio')?.value }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Capacidad pasajeros</span>
+            <span class="resumen-valor">{{ paso1Form.get('capacidadPasajeros')?.value }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Pre-registro</span>
+            <span class="resumen-valor">{{ paso1Form.get('guardarComoPreRegistro')?.value ? 'Sí' : 'No' }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Documentos adjuntos</span>
+            <span class="resumen-valor">
+              {{ documentosAdjuntosCount }} de 6
+            </span>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button mat-button matStepperPrevious>
+            <mat-icon>arrow_back</mat-icon> Anterior
+          </button>
+          <button mat-raised-button color="accent" (click)="registrar()" [disabled]="cargando">
+            <mat-spinner diameter="20" *ngIf="cargando"></mat-spinner>
+            <mat-icon *ngIf="!cargando">check_circle</mat-icon>
+            {{ cargando ? 'Registrando...' : 'Registrar vehículo' }}
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+  </mat-stepper>
+</div>

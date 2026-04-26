@@ -8,5 +8,6 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app.scss'
 })
 export class App {
-  protected readonly title = signal('proyecto_mantenimiento_automotor_fronted');
+  //protected readonly title = signal('proyecto_mantenimiento_automotor_fronted');
+  protected title = 'SMPA-Sistema Mantenimiento Preventivo Automotor';
 }
